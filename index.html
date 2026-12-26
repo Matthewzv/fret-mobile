@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f6efe3">
+<title>Лад — Карманный гриф</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<path id="shape" d="M50 97C34 97 1 43 2 24S33 2 50 2 97 5 98 24 66 97 50 97Z"/>
+<g id="wave" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+<path d="M26 34v9m12-20v31m12-39v48m12-38v27m12-19v11"/></g>
+</defs></svg>
+<main id="intro">
+<div id="art" aria-hidden="true">
+<div class="neck" id="hero"></div>
+<div class="pick"><svg viewBox="0 0 100 100">
+<defs><pattern id="texture" width="100" height="100" patternUnits="userSpaceOnUse"><image href="shell.jpg" width="100" height="100"/></pattern>
+<linearGradient id="shine" x2=".5" y2="1"><stop stop-color="#fff" stop-opacity=".36"/><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".24"/></linearGradient></defs>
+<use href="#shape" fill="url(#texture)" stroke="#452111" stroke-width="2"/>
+<use href="#shape" fill="url(#shine)" stroke="#ffdaa3" stroke-opacity=".5"/>
+<use href="#wave" transform="translate(15 14) scale(.7)"/></svg></div>
+</div>
+<header><svg viewBox="0 0 100 100"><use href="#shape" fill="currentColor"/><use href="#wave" color="#fff4df"/></svg>Лад</header>
+<section>
+<h1>Карманный<br>гриф<span>.</span></h1>
+<p>Тренируйте смену аккордов<br>на акустической гитаре</p>
+<button id="start"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 4Q5 1 8 3L21 11Q22 12 21 13L8 21Q5 23 5 20Z"/></svg>Взять гриф</button>
+</section>
+<a href="https://t.me/matthewzv">Записаться на урок <span>↗</span></a>
+</main>
+<main id="studio" hidden>
+<nav id="bar">
+<button id="home" aria-label="На главную"><svg viewBox="0 0 100 100"><use href="#shape" fill="currentColor"/><use href="#wave" color="#fff4df"/></svg></button>
+<button id="guide">Свободная игра</button>
+<div id="beats"><i></i><i></i><i></i><i></i></div>
+<button id="auto" aria-pressed="false">Авто-бой</button>
+<button id="rhythm">Вниз</button>
+<div class="tempo"><button id="slower" aria-label="Медленнее">−</button><output id="bpm">80</output><button id="faster" aria-label="Быстрее">+</button></div>
+<button id="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg></button>
+</nav>
+<nav id="choices" hidden></nav>
+<nav id="prefs" hidden><button id="mirror" aria-pressed="false">Для левшей</button><label for="width">Ширина грифа</label><button id="less">−</button><input id="width" type="range" min="200" max="340" value="275" step="5"><button id="more">+</button><button id="done">Готово</button></nav>
+<div id="instrument"><div id="board" class="neck"></div></div>
+<div id="rest"><span id="hint"></span><button id="retry" hidden>Повторить загрузку звука</button></div>
+</main>
+</body></html>
+
