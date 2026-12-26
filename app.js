@@ -2,6 +2,9 @@
 const $ = id => document.getElementById(id);
 const strings = [40,45,50,55,59,64];
 const roots = [40,43,46,49,52,55,58,61,64,68];
+// Compensate for differences in attack level between the original recordings.
+const trim = {40:.83,43:.63,46:.94,49:.89,52:.81,55:.93,58:1.13,61:1.26,64:1.42,68:1.48};
+const stringLevel = [.78,.86,.95,1,1,1];
 const chords = {
   Am:'002210', C:'032010', G:'320003', D:'000232',
   Em:'022000', E:'022100', A:'002220', Dm:'000231'
@@ -11,7 +14,7 @@ const sequences = [['Am','C','G','D'],['Em','G','D','A']];
 const points = new Map();
 const frets = Array(6).fill(0);
 const edges = Array.from({length:6},(_,i)=>(1-2**(-i/12))/(1-2**(-5/12)));
-let mode = free, chordIndex = 0, mirrored = false, running = false;
+let mode = free, chordIndex = 0, mirrored = true, running = false;
 let tempo = 80, pattern = 0, step = 0, nextTime = 0, timer;
 const strokes = ['d.d.d.d.', 'd.du.udu'];
 const buffers = new Map(), voices = [];
@@ -35,6 +38,7 @@ function draw(board,hero){
   const rails = hero ? Array.from({length:13},(_,i)=>.015+i*.085) : edges;
   rails.forEach((x,i)=>{
     part(board,i===0&&!hero?'rail nut':'rail',x,0);
+    if(!hero && i) part(board,'fret-number',(x+rails[i-1])/2,1).textContent = i;
     if(i && (hero ? i%2===0 : i===3||i===5)) part(board,'pearl',(x+rails[i-1])/2,.5);
   });
   [2.4,2,1.65,1.28,.9,.68].forEach((size,i)=>{
@@ -88,11 +92,19 @@ function fitSlider(){
 $('less').onclick = ()=>setSize(+$('width').value-5);
 $('more').onclick = ()=>setSize(+$('width').value+5);
 $('width').oninput = e=>setSize(e.target.value);
-$('mirror').onclick = ()=>{
-  mirrored = !mirrored;
+function setMirror(value){
+  mirrored = value;
+  $('instrument').classList.toggle('reverse',mirrored);
   $('board').classList.toggle('mirror',mirrored);
   $('mirror').setAttribute('aria-pressed',mirrored);
   resetTouches();
+}
+let savedSide;
+try{ savedSide = localStorage.getItem('lad.nut') }catch{}
+setMirror(savedSide!=='left');
+$('mirror').onclick = ()=>{
+  setMirror(!mirrored);
+  try{ localStorage.setItem('lad.nut',mirrored?'right':'left') }catch{}
 };
 
 async function loadSounds(){
@@ -138,10 +150,11 @@ function play(s,volume,when=0){
   const note = strings[s]+frets[s];
   const root = roots.reduce((a,b)=>Math.abs(a-note)<=Math.abs(b-note)?a:b);
   const rate = 2**((note-root)/12);
+  const level = volume*trim[root]*stringLevel[s];
   if(!context){
     const player = media[s];
     player.src = sampleURL(root);
-    player.volume = volume*.52;
+    player.volume = Math.min(1,level*.52);
     player.playbackRate = rate;
     player.play().catch(error=>{if(error.name!=='AbortError') $('retry').hidden=false});
     return;
@@ -164,7 +177,7 @@ function play(s,volume,when=0){
   source.buffer = buffers.get(root);
   source.playbackRate.value = rate;
   const end = t+source.buffer.duration/source.playbackRate.value;
-  gain.gain.value = volume;
+  gain.gain.value = level;
   gain.gain.setTargetAtTime(0,end-.38,.075);
   source.connect(gain).connect(master);
   voices[s] = {source,gain};
@@ -211,6 +224,22 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
 
 // Read the live fret independently at each string's attack.
 const pending = new Set();
+function stroke(down,accent){
+  const start = context ? context.currentTime+.016 : 0;
+  const strength = (down ? .72 : .56)*accent*(.97+Math.random()*.06);
+  let delay = 0;
+  for(let i=0;i<6;i++){
+    const s = down ? i : 5-i;
+    const when = start+delay/1000;
+    const level = strength*(1-i*(down ? .018 : .05));
+    const id = setTimeout(()=>{
+      pending.delete(id);
+      play(s,level,when);
+    },delay);
+    pending.add(id);
+    delay += (down ? 22 : 20)+Math.random()*3;
+  }
+}
 function tick(){
   if(!running) return;
   if(step===8){
@@ -218,15 +247,9 @@ function tick(){
     if(Array.isArray(mode)){chordIndex = (chordIndex+1)%mode.length;guide()}
   }
   [...$('beats').children].forEach((node,i)=>node.classList.toggle('on',i===Math.floor(step/2)));
-  const direction = strokes[pattern][step++];
-  const start = context ? context.currentTime+.016 : 0;
-  if(direction!=='.') strings.forEach((_,i)=>{
-    const id = setTimeout(()=>{
-      pending.delete(id);
-      play(direction==='d'?i:5-i,(direction==='d' ? .72 : .57)*(1-i*.035),start+i*.022);
-    },i*22);
-    pending.add(id);
-  });
+  const direction = strokes[pattern][step];
+  if(direction!=='.') stroke(direction==='d',step===0 ? 1.08 : step===4 ? 1 : .93);
+  step++;
   nextTime = Math.max(nextTime,performance.now()-30)+30000/tempo;
   timer = setTimeout(tick,Math.max(0,nextTime-performance.now()));
 }
@@ -266,12 +289,19 @@ function orient(e){
 function sensors(){
   window.addEventListener('deviceorientation',orient);
 }
+async function landscape(){
+  if(navigator.maxTouchPoints && document.fullscreenEnabled &&
+     !matchMedia('(display-mode: standalone)').matches){
+    try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}) }catch{}
+  }
+  try{ await screen.orientation?.lock?.('landscape') }catch{}
+}
 $('start').onclick = ()=>{
   unlock();
   const api = window.DeviceOrientationEvent;
   if(api?.requestPermission) api.requestPermission().then(r=>{if(r==='granted') sensors()}).catch(()=>{});
   else sensors();
-  screen.orientation?.lock?.('landscape').catch(()=>{});
+  landscape();
   $('intro').hidden = true;
   $('studio').hidden = false;
 };
@@ -280,6 +310,7 @@ $('home').onclick = ()=>{
   pause();
   window.removeEventListener('deviceorientation',orient);
   try{screen.orientation?.unlock?.()}catch{}
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   $('studio').hidden = true;
   $('intro').hidden = false;
 };

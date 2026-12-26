@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f6efe3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Лад">
 <title>Лад — Карманный гриф</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="app.js?v=2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,7 +50,7 @@
 <button id="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg></button>
 </nav>
 <nav id="choices" hidden></nav>
-<nav id="prefs" hidden><button id="mirror" aria-pressed="false">Для левшей</button><label for="width">Ширина грифа</label><button id="less">−</button><input id="width" type="range" min="200" max="340" value="275" step="5"><button id="more">+</button><button id="done">Готово</button></nav>
+<nav id="prefs" hidden><button id="mirror" aria-pressed="true">Отразить гриф</button><label for="width">Ширина грифа</label><button id="less">−</button><input id="width" type="range" min="200" max="340" value="275" step="5"><button id="more">+</button><button id="done">Готово</button></nav>
 <div id="instrument"><div id="board" class="neck"></div></div>
 <div id="rest"><span id="hint"></span><button id="retry" hidden>Повторить загрузку звука</button></div>
 </main>
